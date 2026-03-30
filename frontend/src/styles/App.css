@@ -1,0 +1,9 @@
+.app {
+  min-height: 100vh;
+  background: var(--bg);
+  transition: var(--transition);
+}
+
+.main-content {
+  padding-top: 70px;
+}

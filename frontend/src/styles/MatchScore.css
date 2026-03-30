@@ -1,0 +1,42 @@
+.match-score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.match-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.match-bar {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.6s ease;
+}
+
+.match-bar.high   { background: var(--success); }
+.match-bar.medium { background: var(--warning); }
+.match-bar.low    { background: var(--danger);  }
+
+.match-pct {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 36px;
+  text-align: right;
+}
+
+.match-pct.high   { color: var(--success); }
+.match-pct.medium { color: var(--warning); }
+.match-pct.low    { color: var(--danger);  }
