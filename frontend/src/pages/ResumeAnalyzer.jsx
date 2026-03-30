@@ -5,7 +5,7 @@ import { analyzeResume } from '../services/resumeService';
 import '../styles/ResumeAnalyzer.css';
 
 const ResumeAnalyzer = () => {
-  const [resumeText,  setResumeText]  = useState(null);
+  const [, setResumeText] = useState(null);
   const [analysis,    setAnalysis]    = useState(null);
   const [analyzing,   setAnalyzing]   = useState(false);
   const [error,       setError]       = useState(null);
