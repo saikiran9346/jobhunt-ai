@@ -55,15 +55,12 @@ async def run_job_agent(query: str, resume_text: str = None) -> list:
 
     # step 3 — combine all results
     all_jobs = adzuna_jobs + jsearch_jobs + muse_jobs + remoteok_jobs + arbeitnow_jobs
-    print(f"Total jobs fetched: {len(all_jobs)}")
 
     # step 4 — deduplicate
     unique_jobs = deduplicate_jobs(all_jobs)
-    print(f"After deduplication: {len(unique_jobs)}")
 
     # step 4.5 — sort by date newest first
     unique_jobs.sort(key=parse_date, reverse=True)
-    print(f"Sorted by date — newest first")
 
     # step 5 — if company mentioned filter all results by company
     if company:
@@ -73,9 +70,8 @@ async def run_job_agent(query: str, resume_text: str = None) -> list:
         ]
         if len(company_filtered) >= 1:
             unique_jobs = company_filtered
-            print(f"After company filter ({company}): {len(unique_jobs)}")
 
-    # step 6 — filter by job type strictly
+    # step 6 — filter by job type
     if job_type == "internship":
         strict = [
             j for j in unique_jobs
@@ -86,14 +82,19 @@ async def run_job_agent(query: str, resume_text: str = None) -> list:
             j for j in unique_jobs
             if "intern" in j.get("title", "").lower()
             or "intern" in j.get("type", "").lower()
-            or "intern" in j.get("description", "").lower()[:100]
+            or "intern" in j.get("description", "").lower()[:200]
             or "trainee" in j.get("title", "").lower()
             or "apprentice" in j.get("title", "").lower()
+            or "graduate" in j.get("title", "").lower()
+            or "fresher" in j.get("title", "").lower()
+            or "entry level" in j.get("title", "").lower()
         ]
-        if len(strict) >= 5:
+
+        if len(strict) >= 40:
             unique_jobs = strict
-        elif len(medium) >= 3:
+        elif len(medium) >= 15:
             unique_jobs = medium
+        # else show all results
 
     elif job_type == "fulltime":
         unique_jobs = [
@@ -115,9 +116,7 @@ async def run_job_agent(query: str, resume_text: str = None) -> list:
             except:
                 job["match_score"] = None
 
-    # step 8 — sort by match score if available
-    # only sort by match score if resume provided
-    # otherwise keep date sort
+    # step 8 — sort by match score if resume provided
     if resume_text:
         unique_jobs.sort(
             key=lambda x: x.get("match_score") or 0,

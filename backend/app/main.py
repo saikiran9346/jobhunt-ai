@@ -1,15 +1,26 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from app.routers import jobs, resume
-from app.config import config
+from app.utils.keepalive import keep_alive
+import asyncio
+import os
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # start keepalive on startup
+    url = os.getenv("RENDER_EXTERNAL_URL", "")
+    if url:
+        asyncio.create_task(keep_alive(url))
+    yield
 
 app = FastAPI(
     title="JobHunt AI",
     description="AI powered job search API",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
-# CORS — allow React frontend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -18,10 +29,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# routers
 app.include_router(jobs.router,   tags=["Jobs"])
 app.include_router(resume.router, tags=["Resume"])
-
 
 @app.get("/")
 def root():
@@ -29,7 +38,6 @@ def root():
         "message": "JobHunt AI backend is running!",
         "version": "1.0.0",
     }
-
 
 @app.get("/health")
 def health():

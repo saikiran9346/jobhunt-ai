@@ -30,7 +30,7 @@ def fetch_adzuna_jobs(query: str, location: str = "india", max_results: int = 25
             "content-type":     "application/json",
         }
 
-        response = requests.get(url, params=params, timeout=10)
+        response = requests.get(url, params=params, timeout=20)
         response.raise_for_status()
         data = response.json()
 

@@ -29,31 +29,47 @@ def fetch_jsearch_jobs(query: str, location: str = "india", max_results: int = 2
             config.JSEARCH_BASE_URL,
             headers=headers,
             params=params,
-            timeout=10
+            timeout=20
         )
         response.raise_for_status()
-        data = response.json()
+
+        try:
+            data = response.json()
+        except:
+            print("JSearch: Failed to parse JSON")
+            return []
+
+        if not data or not isinstance(data, dict):
+            print("JSearch: Invalid response format")
+            return []
+
+        data_list = data.get("data") or []
+
+        if not data_list:
+            print(f"JSearch: No data returned")
+            return []
 
         jobs = []
-        for item in data.get("data", [])[:max_results]:
+        for item in data_list[:max_results]:
+            if not item or not isinstance(item, dict):
+                continue
 
-            # if company specified — filter strictly by company name
             if company:
-                employer = item.get("employer_name", "").lower()
+                employer = (item.get("employer_name") or "").lower()
                 if company.lower() not in employer:
                     continue
 
             job = normalize_job({
-                "id":           str(item.get("job_id", uuid.uuid4())),
-                "title":        item.get("job_title", ""),
-                "company":      item.get("employer_name", ""),
-                "company_logo": item.get("employer_logo", ""),
+                "id":           str(item.get("job_id") or uuid.uuid4()),
+                "title":        item.get("job_title") or "",
+                "company":      item.get("employer_name") or "",
+                "company_logo": item.get("employer_logo") or "",
                 "location":     _format_location(item),
                 "salary":       _format_salary(item),
                 "type":         _get_job_type(item, job_type),
-                "description":  item.get("job_description", "")[:500],
-                "apply_url":    item.get("job_apply_link", ""),
-                "posted_date":  item.get("job_posted_at_datetime_utc", ""),
+                "description":  (item.get("job_description") or "")[:500],
+                "apply_url":    item.get("job_apply_link") or "",
+                "posted_date":  item.get("job_posted_at_datetime_utc") or "",
             }, source="JSearch")
             jobs.append(job)
 
@@ -65,8 +81,8 @@ def fetch_jsearch_jobs(query: str, location: str = "india", max_results: int = 2
 
 
 def _get_job_type(item, requested_type):
-    title       = item.get("job_title", "").lower()
-    actual_type = item.get("job_employment_type", "").lower()
+    title       = (item.get("job_title") or "").lower()
+    actual_type = (item.get("job_employment_type") or "").lower()
 
     if "intern" in title:
         return "Internship"
@@ -76,12 +92,12 @@ def _get_job_type(item, requested_type):
         return "Internship"
     if "intern" in actual_type:
         return "Internship"
-    return item.get("job_employment_type", "Full Time")
+    return item.get("job_employment_type") or "Full Time"
 
 
 def _format_location(item):
-    city      = item.get("job_city", "")
-    country   = item.get("job_country", "")
+    city      = item.get("job_city") or ""
+    country   = item.get("job_country") or ""
     is_remote = item.get("job_is_remote", False)
     if is_remote:
         return "Remote"
@@ -92,7 +108,7 @@ def _format_location(item):
 def _format_salary(item):
     min_sal = item.get("job_min_salary")
     max_sal = item.get("job_max_salary")
-    period  = item.get("job_salary_period", "")
+    period  = item.get("job_salary_period") or ""
     if not min_sal and not max_sal:
         return ""
     if min_sal and max_sal:

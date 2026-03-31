@@ -6,7 +6,7 @@ def fetch_arbeitnow_jobs(query: str, max_results: int = 10) -> list:
     try:
         response = requests.get(
             "https://www.arbeitnow.com/api/job-board-api",
-            timeout=10
+            timeout=20
         )
         response.raise_for_status()
         data = response.json()

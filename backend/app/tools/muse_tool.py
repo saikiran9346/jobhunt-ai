@@ -14,7 +14,7 @@ def fetch_muse_jobs(query: str, max_results: int = 8) -> list:
         response = requests.get(
             config.MUSE_BASE_URL,
             params=params,
-            timeout=10
+            timeout=20
         )
         response.raise_for_status()
         data = response.json()

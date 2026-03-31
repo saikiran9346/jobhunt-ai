@@ -3,6 +3,7 @@ from pydantic import BaseModel
 from app.agents.job_agent       import run_job_agent
 from app.chains.summarize_chain import summarize_job
 from app.chains.match_chain     import get_match_score
+import asyncio
 
 router = APIRouter()
 
@@ -24,9 +25,13 @@ async def search_jobs(request: SearchRequest):
         if not request.query.strip():
             raise HTTPException(status_code=400, detail="Query cannot be empty")
 
-        jobs = await run_job_agent(
-            query=request.query,
-            resume_text=request.resume_text
+        # 60 second timeout for production
+        jobs = await asyncio.wait_for(
+            run_job_agent(
+                query=request.query,
+                resume_text=request.resume_text
+            ),
+            timeout=60.0
         )
 
         return {
@@ -35,6 +40,8 @@ async def search_jobs(request: SearchRequest):
             "jobs":    jobs,
         }
 
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail="Search timed out. Please try again.")
     except Exception as e:
         print(f"Search error: {e}")
         raise HTTPException(status_code=500, detail=str(e))

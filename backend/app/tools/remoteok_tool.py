@@ -10,7 +10,7 @@ def fetch_remoteok_jobs(query: str, max_results: int = 8) -> list:
         response = requests.get(
             "https://remoteok.com/api",
             headers=headers,
-            timeout=10
+            timeout=20
         )
         response.raise_for_status()
         data = response.json()
